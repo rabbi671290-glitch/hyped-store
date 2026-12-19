@@ -1,0 +1,13 @@
+node_modules
+dist
+data
+public/uploads
+.git
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+*.log
+*.tsbuildinfo
+.env
+.env.*
