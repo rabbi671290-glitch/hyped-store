@@ -18,7 +18,7 @@ export function NewsletterForm({ variant = 'glass' }: { variant?: 'glass' | 'sol
         method: 'POST',
         body: { email },
       })
-      toast(res.message, 'success')
+      toast(res.message || "You're in. Watch your inbox.", 'success')
       setDone(true)
       setEmail('')
     } catch (err) {

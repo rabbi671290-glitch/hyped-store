@@ -1,3 +1,23 @@
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+
+/**
+ * Base URL of the store's server function. All API paths from the original
+ * Express server are served through this single function, keeping the same
+ * route shape: /api/bootstrap -> <fn>/bootstrap, etc.
+ */
+function apiBase(): string {
+  return `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/store-api`
+}
+
+export function apiUrl(path: string): string {
+  return `${apiBase()}${path.replace(/^\/api/, '')}`
+}
+
+export function publicHeaders(): Record<string, string> {
+  return { Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+}
+
 export class ApiError extends Error {
   status: number
   constructor(message: string, status: number) {
@@ -15,10 +35,13 @@ interface ApiOptions {
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   let res: Response
   try {
-    res = await fetch(path, {
+    res = await fetch(apiUrl(path), {
       method: options.method || 'GET',
       credentials: 'same-origin',
-      headers: options.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...publicHeaders(),
+        ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     })
   } catch {
