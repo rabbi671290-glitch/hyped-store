@@ -4,6 +4,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
+ARG VITE_SUPABASE_URL
+ARG VITE_SUPABASE_ANON_KEY
 COPY . .
 RUN npm run build
 
